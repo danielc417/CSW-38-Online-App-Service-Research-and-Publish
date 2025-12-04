@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Web Animation Tool Research – GSAP Demo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- GSAP & ScrollTrigger CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <style>
+        /* Reset */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top left, #1e293b, #020617);
+            color: #e5e7eb;
+            line-height: 1.6;
+        }
+
+        a {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        header {
+            padding: 1.5rem 0 1rem;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.4rem;
+            letter-spacing: 0.03em;
+        }
+
+        header p {
+            color: #9ca3af;
+        }
+
+        .hero {
+            margin-top: 1.5rem;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 1.25rem;
+            border: 1px solid #1f2937;
+            padding: 1.75rem 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-inner {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .hero-title {
+            font-size: 1.8rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .hero-subtitle {
+            color: #9ca3af;
+            margin-bottom: 0.9rem;
+        }
+
+        .hero-btn {
+            display: inline-block;
+            padding: 0.6rem 1.4rem;
+            border-radius: 999px;
+            border: none;
+            background: #38bdf8;
+            color: #020617;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.1s ease, box-shadow 0.15s ease, background 0.15s ease;
+            margin-top: 0.4rem;
+        }
+
+        .hero-btn:hover {
+            background: #0ea5e9;
+            transform: translateY(-1px);
+            box-shadow: 0 12px 20px rgba(15, 23, 42, 0.7);
+        }
+
+        /* Floating "bubbles" animated with GSAP (continuous animation) */
+        .bubble-wrap {
+            position: relative;
+            height: 200px;
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 20%, #38bdf8, #1e293b);
+            opacity: 0.8;
+            filter: blur(0.3px);
+        }
+
+        .bubble.b1 {
+            width: 80px;
+            height: 80px;
+            top: 40%;
+            left: 6%;
+        }
+
+        .bubble.b2 {
+            width: 55px;
+            height: 55px;
+            top: 18%;
+            right: 14%;
+        }
+
+        .bubble.b3 {
+            width: 95px;
+            height: 95px;
+            bottom: -10%;
+            right: 35%;
+        }
+
+        section {
+            margin-top: 2rem;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 1.25rem;
+            border: 1px solid #1f2937;
+            padding: 1.5rem 1.5rem 1.75rem;
+        }
+
+        section h2 {
+            font-size: 1.4rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+            background: #1f2937;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #9ca3af;
+            margin-bottom: 0.5rem;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 1.5rem;
+            align-items: flex-start;
+        }
+
+        .feature-box {
+            padding: 1rem;
+            border-radius: 0.9rem;
+            background: #020617;
+            border: 1px solid #111827;
+        }
+
+        .feature-box h3 {
+            font-size: 1.05rem;
+            margin-bottom: 0.35rem;
+        }
+
+        ul {
+            margin-top: 0.4rem;
+            margin-left: 1.2rem;
+        }
+
+        ul li {
+            margin-bottom: 0.25rem;
+        }
+
+        /* Scroll-triggered demo area */
+        .scroll-track {
+            margin-top: 1.5rem;
+            position: relative;
+            height: 200px;
+            border-radius: 0.9rem;
+            border: 1px dashed #334155;
+            background: linear-gradient(90deg, rgba(15,23,42,1), rgba(15,23,42,0.7));
+            overflow: hidden;
+        }
+
+        .scroll-track-label {
+            position: absolute;
+            top: 0.5rem;
+            left: 0.8rem;
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+
+        .scroll-box {
+            position: absolute;
+            bottom: 1.5rem;
+            left: 0;
+            width: 140px;
+            padding: 0.7rem 0.9rem;
+            border-radius: 0.8rem;
+            background: #22c55e;
+            color: #022c22;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 10px 22px rgba(22, 163, 74, 0.6);
+            white-space: nowrap;
+        }
+
+        .scroll-card {
+            margin-top: 1.3rem;
+            padding: 1rem;
+            border-radius: 0.9rem;
+            background: #020617;
+            border: 1px solid #111827;
+        }
+
+        .scroll-card p {
+            color: #cbd5f5;
+        }
+
+        /* Summary section */
+        #summary p {
+            margin-bottom: 0.5rem;
+        }
+
+        .extra-link {
+            margin-top: 0.8rem;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem 0 0.75rem;
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .hero-inner,
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+
+            .bubble-wrap {
+                height: 160px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .page {
+                padding: 1.1rem;
+            }
+
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .hero {
+                padding: 1.4rem 1.2rem;
+            }
+
+            section {
+                padding: 1.25rem 1.2rem 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <!-- MAIN HEADER WITH YOUR NAME -->
+        <header>
+            <h1>Daniel Carranza</h1>
+            <p>Web Animation Tool Research – GSAP Demo Page</p>
+        </header>
+
+        <!-- HERO + CONTINUOUS ANIMATION (Feature type #1) -->
+        <section class="hero">
+            <div class="hero-inner">
+                <div>
+                    <div class="tag">Tool Used</div>
+                    <h2 class="hero-title">GSAP (GreenSock Animation Platform)</h2>
+                    <p class="hero-subtitle">
+                        GSAP is a powerful JavaScript library for creating smooth, high-performance
+                        web animations. It works well with scroll effects, timelines, and complex motion.
+                    </p>
+                    <p>
+                        This demo shows two types of animations made with GSAP: a continuous loop
+                        animation and a scroll-triggered animation that reacts as you move down the page.
+                    </p>
+                    <a class="hero-btn" href="https://greensock.com/gsap/" target="_blank" rel="noopener noreferrer">
+                        Visit GSAP Website
+                    </a>
+                </div>
+
+                <!-- Continuous floating shapes animated with GSAP -->
+                <div class="bubble-wrap">
+                    <div class="bubble b1"></div>
+                    <div class="bubble b2"></div>
+                    <div class="bubble b3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT SECTION & FEATURE DESCRIPTIONS -->
+        <section id="about">
+            <div class="tag">About GSAP</div>
+            <h2>Why GSAP for Web Animation?</h2>
+            <div class="two-col">
+                <div class="feature-box panel">
+                    <h3>What GSAP Does</h3>
+                    <p>
+                        GSAP lets you animate almost any property in the browser: position, size,
+                        opacity, rotation, and more. It also offers timelines and plugins like
+                        ScrollTrigger that connect animations to scrolling.
+                    </p>
+                    <ul>
+                        <li>High-performance, smooth animations</li>
+                        <li>Works with JavaScript, HTML, and CSS</li>
+                        <li>Great for scroll-based effects and advanced motion</li>
+                    </ul>
+                </div>
+                <div class="feature-box">
+                    <h3>Two Animation Types Shown Here</h3>
+                    <ul>
+                        <li><strong>Continuous floating animation</strong> – bubbles that move on a loop</li>
+                        <li><strong>Scroll-triggered animation</strong> – elements that move and fade as you scroll</li>
+                    </ul>
+                    <p style="margin-top: 0.4rem;">
+                        Both of these are controlled by GSAP in the script at the bottom of this page.
+                    </p>
+                </div>
+            </div>
+
+            <!-- SCROLL-TRIGGERED DEMO AREA (Feature type #2) -->
+            <div class="scroll-track">
+                <div class="scroll-track-label">
+                    Scroll down and watch the green box slide across as you move.
+                </div>
+                <div class="scroll-box">
+                    Scroll-driven animation ➜
+                </div>
+            </div>
+
+            <div class="scroll-card">
+                <h3 style="margin-bottom: 0.35rem;">Scroll-Triggered Fade & Slide</h3>
+                <p>
+                    This card itself also uses a scroll-triggered animation. As it enters the viewport,
+                    GSAP fades it in and slides it upward. Both the box above and this card demonstrate
+                    how animations can respond to scrolling using GSAP's ScrollTrigger plugin.
+                </p>
+            </div>
+        </section>
+
+        <!-- SUMMARY / OPINION -->
+        <section id="summary">
+            <div class="tag">Summary</div>
+            <h2>My Opinion on Using GSAP</h2>
+            <p>
+                I think GSAP is very useful for building modern web animations because it gives a lot
+                of control while still feeling smooth and professional. It makes it easier to connect
+                animations to scroll and chain different effects together.
+            </p>
+            <p>
+                The difficulty level feels moderate. You need to be comfortable with basic JavaScript
+                to really use it well, but the documentation and examples help a lot. Once I understood
+                the basic <code>gsap.to()</code> and <code>gsap.from()</code> functions, it was much easier
+                to create both looped and scroll-based animations.
+            </p>
+
+            <!-- Link to extra-credit 2nd page -->
+            <a class="extra-link" href="scroll-demo.html">
+                ➜ Extra Credit: View my plain HTML/CSS/JS scroll animation page
+            </a>
+        </section>
+
+        <footer>
+            &copy; 2025 Daniel Carranza &middot; GSAP Web Animation Demo Page
+        </footer>
+    </div>
+
+    <!-- GSAP ANIMATION CODE -->
+    <script>
+        // Make ScrollTrigger available
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Intro animation for hero text
+        gsap.from(".hero-title", {
+            duration: 1,
+            y: 40,
+            opacity: 0,
+            ease: "power3.out"
+        });
+
+        gsap.from(".hero-subtitle", {
+            duration: 1,
+            y: 20,
+            opacity: 0,
+            delay: 0.15,
+            ease: "power2.out"
+        });
+
+        gsap.from(".hero-btn", {
+            duration: 1,
+            y: 20,
+            opacity: 0,
+            delay: 0.3,
+            ease: "power2.out"
+        });
+
+        // Continuous floating animation (Feature type #1)
+        gsap.to(".bubble", {
+            y: -20,
+            repeat: -1,
+            yoyo: true,
+            duration: 2,
+            ease: "sine.inOut",
+            stagger: 0.25
+        });
+
+        // Scroll-triggered card slide-in
+        gsap.from(".panel", {
+            scrollTrigger: {
+                trigger: ".panel",
+                start: "top 80%",
+                toggleActions: "play none none reverse"
+            },
+            x: -100,
+            opacity: 0,
+            duration: 1
+        });
+
+        gsap.from(".scroll-card", {
+            scrollTrigger: {
+                trigger: ".scroll-card",
+                start: "top 80%",
+                toggleActions: "play none none reverse"
+            },
+            y: 80,
+            opacity: 0,
+            duration: 1
+        });
+
+        // Scroll-triggered movement across track (Feature type #2)
+        gsap.to(".scroll-box", {
+            scrollTrigger: {
+                trigger: ".scroll-track",
+                start: "top 80%",
+                end: "bottom 20%",
+                scrub: true
+            },
+            x: "80vw"
+        });
+    </script>
+</body>
+</html>
